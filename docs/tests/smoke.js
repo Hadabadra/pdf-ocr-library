@@ -19,9 +19,18 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'u
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 check('manifest: שם, מחבר וגרסה', () => {
   assert.strictEqual(manifest.name, 'ספריית PDF+OCR');
-  assert.strictEqual(manifest.author, 'חד בדרא ומעמע');
-  assert.strictEqual(manifest.version, '4.0.0');
+  assert.strictEqual(manifest.author, 'חד בדרא ומעמע, חיים אליעזר שלמה');
+  assert(/^\d+\.\d+\.\d+$/.test(manifest.version), 'גרסה לא תקינה');
   assert.strictEqual(manifest.id, 'com.chadbedera.pdfocrlibrary');
+});
+check('גרסה באודות = גרסת המניפסט', () => {
+  const js = fs.readFileSync(path.join(root, 'js', 'app.js'), 'utf8');
+  const m = js.match(/PLUGIN_VERSION = '([^']+)'/);
+  assert(m && m[1] === manifest.version, 'PLUGIN_VERSION ' + (m && m[1]) + ' ≠ ' + manifest.version);
+});
+check('אודות: כל הזכויות שמורות וקישורים לחנות ולגיטהאב (#3)', () => {
+  assert(html.includes('id="about-copyright"') && html.includes('כל הזכויות שמורות'), 'חסרה שורת הזכויות');
+  assert(html.includes('id="btn-about-store"') && html.includes('id="btn-about-github"'), 'חסרים כפתורי הקישור');
 });
 check('manifest: הרשאות לכל התרומות', () => {
   const need = ['reader.context_menu', 'reader.toolbar', 'reader.open', 'library.content.read', 'library.books.provide', 'app.startup_contributions', 'app.shortcuts', 'network.localhost', 'fs.user_files.read', 'fs.user_files.write'];
