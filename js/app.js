@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const PLUGIN_VERSION = '4.0.0';
+  const PLUGIN_VERSION = '4.3.0';
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
@@ -1958,6 +1958,7 @@
     setToggle('set-tbextract', S.settings.tbExtract !== false, (v) => { S.settings.tbExtract = v; saveSettings(); store.set('tbExtract', v); });
     setToggle('set-invert', S.settings.invert, (v) => { S.settings.invert = v; saveSettings(); document.body.classList.toggle('invert-pages', v); });
     $('about-version').textContent = 'גרסה ' + PLUGIN_VERSION;
+    if (window.HB_CREDIT) $('about-copyright').textContent = window.HB_CREDIT.line1;
   }
 
   /* ═════════════════════ חיווט אירועים ═════════════════════ */
@@ -2402,6 +2403,13 @@
       const r = await call('app.openUrl', { url: window.OcrBridge ? window.OcrBridge.DOWNLOAD_URL : '' }, 2);
       if (!r.success) toast.err('לא ניתן לפתוח את הקישור. אפשר להעתיק אותו ידנית: ' + (window.OcrBridge ? window.OcrBridge.DOWNLOAD_URL : ''));
     };
+    const openLink = async (url) => {
+      const r = await call('app.openUrl', { url }, 2);
+      if (!r.success) toast.err('לא ניתן לפתוח את הקישור. אפשר להעתיק אותו ידנית: ' + url);
+    };
+    const cfg = window.HB_CREDIT_CFG || {};
+    $('btn-about-store').onclick = () => openLink(cfg.store || 'https://otzaria.org/plugins');
+    $('btn-about-github').onclick = () => openLink(cfg.github || 'https://github.com/Hadabadra/pdf-ocr-library');
     $('btn-bridge-check').onclick = () => refreshBridgeStatus(true);
     $('btn-bridge-pair').onclick = async () => {
       try { await window.OcrBridge.probe(); toast.msg('ממתין לאישור בחלון הגשר במחשב…'); await window.OcrBridge.pair(); toast.msg('הצימוד הושלם'); }
