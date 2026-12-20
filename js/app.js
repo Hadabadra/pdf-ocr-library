@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const PLUGIN_VERSION = '4.3.0';
+  const PLUGIN_VERSION = '4.3.1';
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
