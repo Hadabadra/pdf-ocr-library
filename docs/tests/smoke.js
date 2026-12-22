@@ -32,6 +32,13 @@ check('אודות: כל הזכויות שמורות וקישורים לחנות 
   assert(html.includes('id="about-copyright"') && html.includes('כל הזכויות שמורות'), 'חסרה שורת הזכויות');
   assert(html.includes('id="btn-about-store"') && html.includes('id="btn-about-github"'), 'חסרים כפתורי הקישור');
 });
+check('קישור החנות מוביל לדף התוסף עצמו ולא לחנות הכללית', () => {
+  const m = html.match(/HB_CREDIT_CFG=(\{[^<]*\});/);
+  assert(m, 'חסר HB_CREDIT_CFG');
+  const cfg = JSON.parse(m[1]);
+  assert(/^https:\/\/otzaria\.org\/plugins\/[0-9a-f]{24}$/.test(cfg.store), 'store: ' + cfg.store);
+  assert.strictEqual(manifest.homepage, cfg.github);
+});
 check('manifest: הרשאות לכל התרומות', () => {
   const need = ['reader.context_menu', 'reader.toolbar', 'reader.open', 'library.content.read', 'library.books.provide', 'app.startup_contributions', 'app.shortcuts', 'network.localhost', 'fs.user_files.read', 'fs.user_files.write'];
   need.forEach((p) => assert(manifest.permissions.includes(p), 'חסרה ' + p));
