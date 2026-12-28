@@ -765,3 +765,14 @@ body.resizing-lib { user-select: none; cursor: col-resize; }
 @keyframes opIndet { 0% { margin-inline-start: -35%; } 100% { margin-inline-start: 100%; } }
 .ocr-diag { margin-top: 0.5em; padding: 0.4em 0.7em; border-radius: var(--radius-sm); background: var(--color-surface-container-high); font-size: 0.85em; }
 .ocr-diag.ok { background: var(--color-primary-subtle); color: var(--color-primary); }
+
+/* ממשק באנגלית (בורר השפה): פריסה משמאל לימין. שמות קבצים ותיקיות בעברית נשארים בכיוון שלהם. */
+html[dir="ltr"] body, html[dir="ltr"] .input { direction: ltr; }
+html[dir="ltr"] .lib-name, html[dir="ltr"] .lib-path { unicode-bidi: plaintext; }
+html[dir="ltr"] .lib-path { direction: ltr; }
+html[dir="ltr"] .switch::after { inset-inline-end: auto; inset-inline-start: 3px; }
+html[dir="ltr"] .switch.on::after { inset-inline-start: 23px; }
+html[dir="ltr"] .tree-row .tree-chev svg, html[dir="ltr"] .toc-toggle svg { transform: scaleX(-1); }
+html[dir="ltr"] .tree-row.open .tree-chev { transform: rotate(90deg); }
+html[dir="ltr"] .tree-row.open .tree-chev svg { transform: scaleX(-1); }
+html[dir="ltr"] .toc-item.open > .toc-toggle svg { transform: rotate(90deg) scaleX(-1); }
