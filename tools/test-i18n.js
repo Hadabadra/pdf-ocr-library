@@ -21,10 +21,12 @@ function boot({ locale, stored, navigatorLang }) {
   const w = dom.window;
   if (stored) w.localStorage.setItem('pdf-ocr-library-lang', stored);
   if (locale) {
-    w.Otzaria = { _ev: {}, on(name, cb) { (this._ev[name]=this._ev[name]||[]).push(cb); }, call: async () => ({ data: { locale } }) };
+    w.Otzaria = { _ev: {}, on(name, cb) { (this._ev[name]=this._ev[name]||[]).push(cb); }, call: async () => { throw new Error('permission denied'); } };
   }
   Object.defineProperty(w.navigator, 'language', { value: navigatorLang || 'en-US', configurable: true });
   w.eval(en); w.eval(i18n);
+  // אוצריא שולחת plugin.boot אחרי הטעינה; app.getLocale נדחה (אין הרשאה)
+  if (locale) setTimeout(() => (w.Otzaria._ev['plugin.boot'] || []).forEach((cb) => cb({ app: { language: locale } })), 30);
   return { w, reloads: () => reloads };
 }
 
@@ -36,6 +38,7 @@ function boot({ locale, stored, navigatorLang }) {
   s = boot({ locale: 'he-IL', navigatorLang: 'en-US' });
   await wait(80);
   ok(s.w.PDFOCR_I18N.lang === 'he', 'auto + Hebrew Otzaria -> Hebrew');
+  ok(s.w.document.documentElement.dir !== 'ltr', 'Hebrew Otzaria on an English Windows never flips to English');
 
   s = boot({ stored: 'en', navigatorLang: 'he-IL' });
   await wait(80);

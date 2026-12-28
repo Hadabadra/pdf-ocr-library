@@ -2,8 +2,7 @@
  *
  * בחירת השפה נשמרת ב-localStorage תחת pdf-ocr-library-lang (auto | he | en).
  *   auto — הולכים לפי שפת אוצריא: plugin.boot (app.language/app.locale),
- *          אחר כך app.getLocale, ואם אין אוצריא (תצוגה מקדימה בדפדפן) — navigator.language.
- *          בלי תשובה — עברית.
+ *          ואם אין אוצריא (תצוגה מקדימה בדפדפן) — navigator.language. בלי תשובה — עברית.
  *   he / en — בחירה ידנית.
  * האנגלית מוחלפת על ה-DOM עצמו (מילון מחרוזות מדויק + תבניות + MutationObserver),
  * ולכן אין צורך בטעינה מחדש — וזה גם מה שמונע לולאת טעינה כשהממשק באנגלית.
@@ -175,17 +174,13 @@
     var a = p.app || {};
     return a.language || a.locale || p.locale || p.language || null;
   }
+  // בתוך אוצריא השפה מגיעה ב-plugin.boot בלבד (app.getLocale דורש הרשאה שאין לתוסף).
+  // עד שהיא מגיעה — עברית, ולא שפת הדפדפן: Windows באנגלית אינו אוצריא באנגלית.
+  var hostLang = null;
   function detect(payload) {
-    var v = fromPayload(payload);
-    if (v) { setLanguage(normalize(v)); return Promise.resolve(); }
-    if (window.Otzaria && typeof window.Otzaria.call === 'function') {
-      return Promise.resolve(window.Otzaria.call('app.getLocale')).then(function (res) {
-        var d = (res && (res.data !== undefined ? res.data : res)) || {};
-        var l = d.locale || d.language || (typeof d === 'string' ? d : null);
-        setLanguage(normalize(l || navigator.language));
-      }, function () { setLanguage(normalize(navigator.language)); });
-    }
-    setLanguage(normalize(navigator.language));
+    hostLang = fromPayload(payload) || hostLang;
+    var inHost = window.Otzaria && typeof window.Otzaria.call === 'function';
+    setLanguage(normalize(hostLang || (inHost ? 'he' : navigator.language)));
     return Promise.resolve();
   }
 
