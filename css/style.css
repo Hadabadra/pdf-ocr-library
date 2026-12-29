@@ -446,6 +446,9 @@ body.dark-mode.invert-pages .page canvas { filter: invert(1) hue-rotate(180deg);
 .settings-card-body > .settings-row + .settings-row { border-top: 1.5px solid var(--color-surface-container-highest); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
 .settings-row-text { min-width: 0; flex: 1; }
+/* אנגלית: בחלון צר הבקר יורד שורה במקום לשבור מילה באמצע */
+html[lang="en"] .settings-row { flex-wrap: wrap; }
+html[lang="en"] .settings-row-text { min-width: min(100%, 8em); }
 .settings-row-title { font-size: 1em; overflow-wrap: anywhere; }
 .settings-row-subtitle { font-size: 0.8em; color: var(--color-on-surface-variant); margin-top: 2px; line-height: 1.5; }
 .settings-actions { flex-wrap: wrap; justify-content: flex-start; }
