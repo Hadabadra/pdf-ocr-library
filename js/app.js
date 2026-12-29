@@ -4,10 +4,11 @@
 (function () {
   'use strict';
 
-  const PLUGIN_VERSION = '4.4.1';
+  const PLUGIN_VERSION = '4.4.2';
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
+  const L = (s) => (window.PDFOCR_I18N && typeof window.PDFOCR_I18N.t === 'function' ? window.PDFOCR_I18N.t(s) : s);
 
   /* ═════════════════════ אייקונים (SVG inline, currentColor) ═════════════════════ */
   const ICONS = {
@@ -65,8 +66,10 @@
     return (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
   }
   function fmtDate(ts) {
-    try { return new Date(ts).toLocaleString('he-IL', { dateStyle: 'medium', timeStyle: 'short' }); }
-    catch (e) { return ''; }
+    try {
+      const locale = window.PDFOCR_I18N && window.PDFOCR_I18N.lang === 'en' ? 'en-US' : 'he-IL';
+      return new Date(ts).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    } catch (e) { return ''; }
   }
   function debounce(fn, ms) {
     let t = null;
@@ -104,14 +107,14 @@
   function errText(res) {
     const code = res && res.error && res.error.code || '';
     const msg = res && res.error && res.error.message || '';
-    if (/permission/.test(code)) return 'אין הרשאה לפעולה. בדקו את הרשאות התוסף בהגדרות אוצריא.';
-    if (/folder no longer exists/.test(msg)) return 'התיקייה אינה זמינה כרגע (ייתכן שהכונן מנותק).';
-    if (/unknown folder token/.test(msg)) return 'הגישה לתיקייה בוטלה. יש לבחור את התיקייה מחדש.';
-    if (/not_found/.test(code)) return 'הפריט לא נמצא — ייתכן שהוזז או נמחק.';
-    if (/forbidden/.test(code)) return 'הגישה לנתיב נחסמה.';
-    if (/unknown_method/.test(code)) return 'גרסת אוצריא ישנה מדי עבור התוסף (נדרשת 0.9.98 ומעלה).';
-    if (/unsupported/.test(code)) return 'לספר הזה אין קובץ מקומי (ספר טקסט מהמאגר). אפשר לחלץ ממנו טקסט בכפתור "חלץ טקסט" בקורא.';
-    return msg || 'אירעה שגיאה';
+    if (/permission/.test(code)) return L('אין הרשאה לפעולה. בדקו את הרשאות התוסף בהגדרות אוצריא.');
+    if (/folder no longer exists/.test(msg)) return L('התיקייה אינה זמינה כרגע (ייתכן שהכונן מנותק).');
+    if (/unknown folder token/.test(msg)) return L('הגישה לתיקייה בוטלה. יש לבחור את התיקייה מחדש.');
+    if (/not_found/.test(code)) return L('הפריט לא נמצא — ייתכן שהוזז או נמחק.');
+    if (/forbidden/.test(code)) return L('הגישה לנתיב נחסמה.');
+    if (/unknown_method/.test(code)) return L('גרסת אוצריא ישנה מדי עבור התוסף (נדרשת 0.9.98 ומעלה).');
+    if (/unsupported/.test(code)) return L('לספר הזה אין קובץ מקומי (ספר טקסט מהמאגר). אפשר לחלץ ממנו טקסט בכפתור "חלץ טקסט" בקורא.');
+    return L(msg || 'אירעה שגיאה');
   }
 
   /* ═════════════════════ ערכת נושא (כל הצבעים מה-API) ═════════════════════ */
@@ -555,7 +558,7 @@
     showActiveTab();
     saveTabs();
     el.search.focus();
-    if (notes.length) toast.msg(notes.join(' · '));
+    if (notes.length) toast.msg(notes.map(L).join(' · '));
     return true;
   }
 
@@ -596,7 +599,7 @@
     const B = window.OcrBridge;
     if (!B || !(await B.probe())) { toast.err('חיפוש קבצים דורש את גשר אוצריא (תורת אסתר) פועל'); return; }
     let roots = [];
-    try { roots = await B.roots(); } catch (e) { if (e.code !== 'unpaired') { toast.err(e.message); return; } try { await B.pair(); roots = await B.roots(); } catch (e2) { toast.err('הצימוד לגשר נכשל: ' + (e2.message || e2)); return; } }
+    try { roots = await B.roots(); } catch (e) { if (e.code !== 'unpaired') { toast.err(L(e.message)); return; } try { await B.pair(); roots = await B.roots(); } catch (e2) { toast.err('הצימוד לגשר נכשל: ' + L(e2.message || e2)); return; } }
     const sig = { stop: false }; let hits = [];
     openModal('<div class="modal-title">חיפוש קובץ PDF במחשב</div><div class="modal-body">' +
       '<select class="input" id="fs-root">' + roots.map((r, i) => '<option value="' + i + '">' + esc(r.name) + '</option>').join('') + '</select>' +
@@ -629,7 +632,7 @@
       const url = await window.OcrBridge.readPdf(h.path);
       await ready;
       await openExtra(registerExtra('f:' + h.path, { kind: 'url', url }, h.name, false));
-    } catch (e) { toast.err('הפתיחה נכשלה: ' + (e.message || e)); }
+    } catch (e) { toast.err('הפתיחה נכשלה: ' + L(e.message || e)); }
   }
   async function addFolder() {
     const r = await call('fs.pickUserFolder', { title: 'בחירת תיקייה' });
@@ -1151,7 +1154,7 @@
     const list = el['toc-list'];
     list.innerHTML = '';
     if (!V.outline) {
-      list.innerHTML = '<div class="empty-note">אין תוכן עניינים במסמך הזה.</div>';
+      list.innerHTML = '<div class="empty-note">' + L('אין תוכן עניינים במסמך הזה.') + '</div>';
       return;
     }
     let total = 0;
@@ -1557,7 +1560,7 @@
   function showCropDialog(blob, w, h, n, srcCanvas) {
     const url = URL.createObjectURL(blob);
     const en = S.byPath.get(V.path);
-    const fname = ((en ? en.disp : 'מסמך') + ' - עמוד ' + n).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.png';
+    const fname = L((en ? en.disp : 'מסמך') + ' - עמוד ' + n).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.png';
     openModal(
       '<div class="modal-title">תמונה מהחיתוך</div>' +
       '<div class="modal-body center"><div class="crop-preview"><img id="crop-img" alt="תצוגה מקדימה"></div>' +
@@ -2242,7 +2245,7 @@
   }
 
   async function ocrFailure(e) {
-    toast.err('שגיאה בזיהוי הטקסט: ' + ((e && e.message) || 'לא ידועה'));
+    toast.err('שגיאה בזיהוי הטקסט: ' + L((e && e.message) || 'לא ידועה'));
   }
   async function ocrCanvasToPanel(canvas, title) {
     if (OCR.busy) return;
@@ -2322,7 +2325,7 @@
           text = await window.OcrEngine.recognize(canvas, (p) => prog.update(null, (n - 1 + p) / total));
           canvas.width = 0; canvas.height = 0;
         }
-        parts.push('— עמוד ' + n + ' —\n' + (text || '(אין טקסט)'));
+        parts.push(L('— עמוד ' + n + ' —') + '\n' + (text || L('(אין טקסט)')));
         if (n % 3 === 0 || n === total) showText(parts.join('\n\n'), { title, sub: docName() + ' · ' + n + '/' + total, source: src });
       }
       showText(parts.join('\n\n'), { title, sub: docName(), source: src });
@@ -2413,7 +2416,7 @@
     $('btn-bridge-check').onclick = () => refreshBridgeStatus(true);
     $('btn-bridge-pair').onclick = async () => {
       try { await window.OcrBridge.probe(); toast.msg('ממתין לאישור בחלון הגשר במחשב…'); await window.OcrBridge.pair(); toast.msg('הצימוד הושלם'); }
-      catch (e) { toast.err('הצימוד נכשל: ' + (e.message || e)); }
+      catch (e) { toast.err('הצימוד נכשל: ' + L(e.message || e)); }
       refreshBridgeStatus(false);
     };
     $('btn-ocr-test').onclick = async () => {
@@ -2422,9 +2425,9 @@
       const b = $('btn-ocr-test'); b.disabled = true;
       try {
         const t = await window.OcrEngine.selfTest();
-        const engine = window.OcrEngine.usingWindows() ? 'OCR של Windows' : 'Tesseract';
-        toast[/שלום/.test(t) ? 'ok' : 'msg'](engine + ' החזיר: ' + (t || '(ריק)'));
-      } catch (e) { toast.err('בדיקת המנוע נכשלה: ' + ((e && e.message) || '')); }
+        const engine = L(window.OcrEngine.usingWindows() ? 'OCR של Windows' : 'Tesseract');
+        toast[/שלום/.test(t) ? 'ok' : 'msg'](engine + ' החזיר: ' + (t ? t : L('(ריק)')));
+      } catch (e) { toast.err('בדיקת המנוע נכשלה: ' + L((e && e.message) || '')); }
       b.disabled = false;
     };
   }
@@ -2745,7 +2748,7 @@
     if (!target) { toast.msg('אין בקורא ספר פתוח שאפשר לפתוח כאן'); return; }
     openBookFromReader(target);
   }
-  function safe(fn) { return (d) => { Promise.resolve().then(() => fn(d)).catch((e) => toast.err('הפעולה נכשלה: ' + (e && e.message || e))); }; }
+  function safe(fn) { return (d) => { Promise.resolve().then(() => fn(d)).catch((e) => toast.err('הפעולה נכשלה: ' + L((e && e.message) || e))); }; }
 
   function renderAll() {
     el.workspace.classList.remove('no-folder');
@@ -2759,6 +2762,7 @@
     hydrateIcons();
     cacheEls();
     wireEvents();
+    window.addEventListener('pdfocr-langchange', () => { try { refreshSettingsUi(); } catch (e) { /* */ } });
 
     const [settings, foldersSaved, legacyFolder, positions, recentFiles, pinned] = await Promise.all([store.get('settings'), store.get('folders'), store.get('folder'), store.get('positions'), store.get('recentFiles'), store.get('pinned')]);
     if (settings && typeof settings === 'object') S.settings = Object.assign({}, DEFAULT_SETTINGS, settings);

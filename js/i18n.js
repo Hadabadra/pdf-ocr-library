@@ -12,7 +12,7 @@
 
   var KEY = 'pdf-ocr-library-lang';
   var I = { choice: 'auto', lang: 'he', dict: null, patterns: null };
-  var ATTRS = ['title', 'placeholder', 'aria-label', 'data-empty'];
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-empty'];
   // תוכן שאסור לתרגם: טקסט שחולץ, שכבת הטקסט של ה-PDF, תוכן עניינים של המסמך
   var SKIP = '#tp-output, .textLayer, #pages, .toc-list, #crop-img, .crop-preview, script, style, textarea, [contenteditable="true"]';
 
@@ -150,6 +150,7 @@
     document.title = t('ספריית PDF+OCR');
     apply(document.body);
     startObserver();
+    try { window.dispatchEvent(new Event('pdfocr-langchange')); } catch (e) { /* */ }
   }
 
   function setLanguage(code) {
